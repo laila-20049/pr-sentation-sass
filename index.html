@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>عرض تقديمي حول Sass</title>
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --secondary-color: #1e293b;
+            --accent-color: #f59e0b;
+            --success-color: #10b981;
+            --background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            --card-bg: rgba(255, 255, 255, 0.95);
+            --text-primary: #0f172a;
+            --text-secondary: #64748b;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --border-radius: 12px;
+            --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            --font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+            --font-size-base: 1.1rem;
+            --font-size-title: 2.8rem;
+            --font-size-subtitle: 1.8rem;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background: var(--background);
+            color: var(--text-primary);
+            direction: rtl;
+            text-align: right;
+            line-height: 1.7;
+            overflow: hidden;
+            font-size: var(--font-size-base);
+        }
+
+        .presentation {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .header-title {
+            font-size: var(--font-size-title);
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+
+        .header-subtitle {
+            font-size: 1rem;
+            color: var(--text-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .fullscreen-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .fullscreen-btn:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .footer {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: var(--text-secondary);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .slide-counter {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Slides */
+        .slide {
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(100%);
+            transition: var(--transition);
+            z-index: 1;
+            overflow-y: auto;
+            padding-top: 100px;
+            padding-bottom: 100px;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: translateX(0);
+            z-index: 10;
+        }
+
+        .slide.prev {
+            transform: translateX(-100%);
+        }
+
+        .slide-content {
+            max-width: 1200px;
+            width: 100%;
+            background: var(--card-bg);
+            padding: 3rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+        }
+
+        .slide h2 {
+            font-size: var(--font-size-subtitle);
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+        }
+
+        .slide p, .slide li {
+            font-size: var(--font-size-base);
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            max-width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .slide ul {
+            text-align: right;
+            list-style: none;
+            padding-right: 0;
+            max-width: 80%;
+            margin: 0 auto;
+        }
+
+        .slide ul li {
+            position: relative;
+            padding-right: 2rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .slide ul li::before {
+            content: '▶';
+            position: absolute;
+            right: 0;
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .explanation {
+            background: #f1f5f9;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+            border-right: 4px solid var(--primary-color);
+            text-align: right;
+        }
+
+        .explanation h3 {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+
+        /* Code Blocks with Syntax Highlighting */
+        .code-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            margin: 1.5rem 0;
+            direction: ltr;
+            font-family: 'Courier New', monospace;
+            font-size: 0.95rem;
+            position: relative;
+            box-shadow: var(--shadow);
+            overflow-x: auto;
+            text-align: left;
+        }
+
+        .code-block::before {
+            content: attr(data-label);
+            position: absolute;
+            top: -10px;
+            right: 1rem;
+            background: #333;
+            color: #fff;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            z-index: 1;
+        }
+
+        .code-block .comment { color: #6a9955; }
+        .code-block .keyword { color: #569cd6; }
+        .code-block .string { color: #ce9178; }
+        .code-block .property { color: #9cdcfe; }
+        .code-block .selector { color: #d7ba7d; }
+        .code-block .number { color: #b5cea8; }
+
+        .copy-btn {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: var(--success-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: var(--transition);
+            z-index: 1;
+        }
+
+        .copy-btn:hover {
+            background: #059669;
+        }
+
+        /* Demo */
+        .demo {
+            margin: 2rem 0;
+            padding: 2rem;
+            border: 2px solid var(--primary-color);
+            border-radius: var(--border-radius);
+            background: #f8fafc;
+            max-width: 80%;
+            margin-left: auto;
+            margin-right: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .demo-title {
+            color: var(--secondary-color);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .demo .box {
+            width: 150px;
+            height: 100px;
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            margin: 1rem auto;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            box-shadow: var(--shadow);
+            transition: var(--transition);
+        }
+
+        .demo .box:hover {
+            transform: scale(1.05);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .slide-content {
+                padding: 2rem 1rem;
+            }
+
+            .header, .footer {
+                padding: 1rem;
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-title {
+                font-size: 2rem;
+            }
+
+            .nav-buttons {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .slide {
+                padding: 1rem;
+            }
+
+            .code-block {
+                font-size: 0.85rem;
+                padding: 1rem;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *, .slide, .nav-btn, .copy-btn, .demo .box {
+                transition: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="presentation">
+        <header class="header">
+            <div>
+                <div class="header-title">عرض تقديمي حول Sass</div>
+                <div class="header-subtitle">تقنية مسبقة لتطوير CSS الفعال</div>
+            </div>
+            <button class="fullscreen-btn" onclick="toggleFullscreen()">عرض كامل</button>
+        </header>
+
+        <footer class="footer">
+            <div class="slide-counter" id="slideCounter">الشريحة 1 من 15</div>
+            <div class="nav-buttons">
+                <button class="nav-btn" onclick="prevSlide()" id="prevBtn" disabled>السابق</button>
+                <button class="nav-btn" onclick="nextSlide()">التالي</button>
+            </div>
+        </footer>
+
+        <!-- شريحة 1: الغلاف -->
+        <section class="slide active" data-slide="1">
+            <div class="slide-content">
+                <h2>عرض تقديمي حول Sass</h2>
+                <p>تقنية مسبقة لمعالجة CSS</p>
+                <p>إعداد: [اسم الطالب]</p>
+                <p>التاريخ: [التاريخ الحالي]</p>
+            </div>
+        </section>
+
+        <!-- شريحة 2: المقدمة -->
+        <section class="slide" data-slide="2">
+            <div class="slide-content">
+                <h2>المقدمة</h2>
+                <p>في عصر تطوير الويب السريع، أصبح Sass أداة أساسية لتبسيط كتابة CSS وتحسين التنظيم. سنغطي في هذا العرض تعريفه، ميزاته، وتطبيقاته العملية لمساعدتك على فهم كيفية استخدامه في مشاريعك.</p>
+                <p>الهدف: تعلم Sass لزيادة إنتاجيتك وصيانة الكود بكفاءة أعلى.</p>
+            </div>
+        </section>
+
+        <!-- شريحة 3: تعريف Sass -->
+        <section class="slide" data-slide="3">
+            <div class="slide-content">
+                <h2>تعريف Sass</h2>
+                <p>Sass هو مُعالج مسبق (preprocessor) للـ CSS، يُمكّن المطورين من استخدام المتغيرات والتداخل والخلطات والتوريث، مما يجعل كتابة الشيفرة أقصر وأكثر تنظيماً وسهولة في الصيانة. في النهاية، يتم تحويل شيفرة Sass إلى CSS عادي يفهمه المتصفح، مما يجعله أداة أساسية في المشاريع الكبيرة والمعقدة.</p>
+                <p>Sass يدعم صيغتين: SCSS (متوافق مع CSS) وSass (الصيغة المختصرة).</p>
+            </div>
+        </section>
+
+        <!-- شريحة 4: لماذا نستخدم Sass -->
+        <section class="slide" data-slide="4">
+            <div class="slide-content">
+                <h2>لماذا نستخدم Sass؟</h2>
+                <ul>
+                    <li>تنظيم الكود وتقليل التكرار لصيانة أسهل وأسرع.</li>
+                    <li>دعم المتغيرات لتغيير القيم عالمياً دون تعديل متعدد.</li>
+                    <li>ميزات متقدمة مثل التداخل والخلطات لكتابة أكثر كفاءة.</li>
+                    <li>توافق كامل مع CSS القياسي، بدون تأثير على الأداء.</li>
+                    <li>تحسين التعاون في الفرق الكبيرة من خلال التقسيم إلى ملفات جزئية.</li>
+                </ul>
+            </div>
+        </section>
+
+        <!-- شريحة 5: ميزة Variables -->
+        <section class="slide" data-slide="5">
+            <div class="slide-content">
+                <h2>ميزة المتغيرات (Variables)</h2>
+                <p>تسمح بتعريف قيم متكررة مرة واحدة، مما يسهل التعديل العالمي.</p>
+                <div class="code-block" data-label="كود Sass">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code><span class="comment">// تعريف المتغير للون الأساسي</span>
+<span class="variable">$primary-color: #4f46e5;</span>
+<span class="comment">// تعريف المتغير لحجم الخط</span>
+<span class="variable">$font-size: 16px;</span>
+
+<span class="comment">// استخدام المتغيرات في قاعدة CSS</span>
+body {
+  <span class="property">color</span>: $primary-color; <span class="comment">// استخدام اللون المُعرّف</span>
+  <span class="property">font-size</span>: $font-size; <span class="comment">// استخدام حجم الخط المُعرّف</span>
+}</code></pre>
+                </div>
+                <div class="code-block" data-label="كود CSS الناتج">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code>body {
+  <span class="property">color</span>: #4f46e5;
+  <span class="property">font-size</span>: 16px;
+}</code></pre>
+                </div>
+                <div class="explanation">
+                    <h3>شرح خطوة بخطوة:</h3>
+                    <p>1. نُعرّف المتغيرات باستخدام $ أمام الاسم، مثل $primary-color.<br>2. نستخدمها في القواعد بكتابة $variable.<br>3. عند الترجمة، يحل Sass القيم الحقيقية، مما يجعل التعديل سهلاً (غيّر $primary-color مرة واحدة فقط).</p>
+                </div>
+                <div class="demo">
+                    <div class="demo-title">نتيجة مرئية:</div>
+                    <div class="box" style="color: #4f46e5; background: white; border: 1px solid #4f46e5; font-size: 16px;">نص بلون ولحجم متغير</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريحة 6: ميزة Nesting -->
+        <section class="slide" data-slide="6">
+            <div class="slide-content">
+                <h2>ميزة التداخل (Nesting)</h2>
+                <p>تسمح بكتابة القواعد المتداخلة داخل بعضها لتوفير الوقت وتحسين القراءة.</p>
+                <div class="code-block" data-label="كود Sass">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code><span class="comment">// تعريف القواعد المتداخلة</span>
+nav {
+  <span class="property">background-color</span>: #1e293b; <span class="comment">// لون الخلفية</span>
+  <span class="property">padding</span>: 1rem; <span class="comment">// الحشو</span>
+    ul {
+        <span class="property">list-style</span>: none; <span class="comment">// إزالة النقاط من القائمة</span>
+        margin: 0; <span class="comment">// إزالة الهوامش الافتراضية</span>
+        padding: 0; <span class="comment">// إزالة الحشو الافتراضي</span>
+        display: flex; <span class="comment">// عرض العناصر بشكل أفقي</span>
+        gap: 1rem; <span class="comment">// مسافة بين العناصر</span>
+    
+        li {
+        <span class="property">margin-right</span>: 1rem; <span class="comment">// مسافة بين العناصر</span>
+    
+        a {
+            <span class="property">color</span>: white; <span class="comment">// لون الروابط</span>
+            <span class="property">text-decoration</span>: none; <span class="comment">// إزالة التسطير من الروابط</span>
+    
+            &:hover {
+            <span class="property">text-decoration</span>: underline; <span class="comment">// إضافة التسطير عند المرور فوق الرابط</span>
+            }
+        }
+        }
+    }
+}</code></pre>
+                </div>
+                <div class="code-block" data-label="كود CSS الناتج">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code>nav {
+    <span class="property">background-color</span>: #1e293b;
+    <span class="property">padding</span>: 1rem;
+}
+nav ul {
+    <span class="property">list-style</span>: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    gap: 1rem;
+}
+nav ul li {
+    <span class="property">margin-right</span>: 1rem;
+}
+nav ul li a {
+    <span class="property">color</span>: white;
+    <span class="property">text-decoration</span>: none;
+}
+nav ul li a:hover {
+    <span class="property">text-decoration</span>: underline;
+}</code></pre>
+                </div>
+                <div class="explanation">
+                    <h3>شرح خطوة بخطوة:</h3>
+                    <p>1. نكتب القواعد المتداخلة داخل القاعدة الرئيسية (مثل nav).<br>2. Sass يترجمها إلى قواعد CSS مسطحة.<br>3. هذا يحسن القراءة ويقلل التكرار.</p>
+                </div>
+                <div class="demo">
+                    <div class="demo-title
+">نتيجة مرئية:</div>
+                    <nav style="background-color: #1e293b; padding: 1rem
+; border-radius: 8px; box-shadow: var(--shadow);">
+                        <ul style="list-style: none; margin: 0; padding: 0; display: flex; gap: 1rem;">
+                            <li><a href="#" style="color: white; text-decoration: none;">الرئيسية</a></li>
+                            <li><a href="#" style="color: white; text-decoration: none;">حول</a></li>
+                            <li><a href="#" style="color: white; text-decoration: none;">خدمات</a></li>
+                            <li><a href="#" style="color: white; text-decoration: none;">اتصل بنا</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </section>
+        <!-- شريحة 7: ميزة Mixins -->
+        <section class="slide" data-slide="7">
+            <div class="slide-content">
+                <h2>ميزة الخلطات (Mixins)</h2>
+                <p>تسمح بإعادة استخدام مجموعات من القواعد عبر المشروع لتقليل التكرار.</p>
+                <div class="code-block
+" data-label="كود Sass">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code><span class="comment">// تعريف خلطات لإعادة استخدام القواعد</span>
+<span class="mixin">@mixin center-flex</span> {
+  <span class="property">display</span>: flex; <span class="comment">// عرض مرن</span>
+  <span class="property">justify-content</span>: center; <span class="comment">// محاذاة أفقية في الوسط</span>
+  <span class="property">align-items</span>: center; <span class="comment">// محاذاة رأسية في الوسط</span>
+}
+<span class="comment">// استخدام الخلطات في قواعد مختلفة</span>
+.header {
+  @include center-flex; <span class="comment">// تضمين خلطات</span>
+  <span class="property">height</span>: 60px; <span class="comment">// ارتفاع الهيدر</span>
+  <span class="property">background-color</span>: #4f46e5; <span class="comment">// لون الخلفية</span>
+  <span class="property">color</span>: white; <span class="comment">// لون النص</span>
+}
+.footer {
+  @include center-flex; <span class="comment">// تضمين خلطات</span>
+  <span class="property">height</span>: 60px; <span class="comment">// ارتفاع الفوتر</span>
+  <span class="property">background-color</span>: #1e293b; <span class="comment">// لون الخلفية</span>
+  <span class="property">color</span>: white; <span class="comment">// لون النص</span>
+}</code></pre>
+                </div>
+                <div class="code-block
+" data-label="كود CSS الناتج">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code>.header {
+    <span class="property">display</span>: flex;
+    <span class="property">justify-content</span>: center;
+    <span class="property">align-items</span>: center;
+    <span class="property">height</span>: 60px;
+    <span class="property">background-color</span>: #4f46e5;
+    <span class="property">color</span>: white;
+}
+.footer {
+    <span class="property">display</span>: flex;
+    <span class="property">justify-content</span>: center;
+    <span class="property">align-items</span>: center;
+    <span class="property">height</span>: 60px;
+    <span class="property">background-color</span>: #1e293b;
+    <span class="property">color</span>: white;
+}</code></pre>
+                </div>
+                <div class="explanation">
+                    <h3>شرح خطوة بخطوة:</h3>
+                    <p>1. نُعرّف خلطات باستخدام @mixin.<br>2. نستخدمها في القواعد باستخدام @include.<br>3. Sass يدمج القواعد، مما يقلل التكرار ويحسن التنظيم.</p>
+                </div>
+                <div class="demo">
+                    <div class="demo-title
+">نتيجة مرئية:</div>
+                    <header class="header" style="height: 60px; background-color: #4f46e5; color: white; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow);">
+                        <h1>الهيدر</h1>
+                    </header>
+                    <footer class="footer" style="height: 60px; background-color: #1e293b; color: white; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow); margin-top: 2rem;">
+                        <p>الفوتر</p>
+                    </footer>
+                </div>
+            </div>
+        </section>
+        <!-- شريحة 8: ميزة Inheritance -->
+        <section class="slide" data-slide="8">
+            <div class="slide-content">
+                <h2>ميزة التوريث (Inheritance)</h2>
+                <p>تسمح بإنشاء قواعد جديدة ترث خصائص قواعد أخرى لتقليل التكرار وتحسين التنظيم.</p>
+                <div class="code-block" data-label="كود Sass">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code><span class="comment">// تعريف قاعدة أساسية للأزرار</span>
+.button {
+  <span class="property">padding</span>: 0.75rem 1.
+5rem; <span class="comment">// حشو داخلي</span>
+  <span class="property">border</span>: none; <span class="comment">// إزالة الحدود</span>
+  <span class="property">border-radius</span>: 8px; <span class="comment">// زوايا مستديرة</span>
+  <span class="property">cursor</span>: pointer; <span class="comment">// مؤشر يدوي عند المرور</span>
+  <span class="property">font-size</span>: 1rem; <span class="comment">// حجم الخط</span>
+  <span class="property">font-weight</span>: 500; <span class="comment">// وزن الخط</span>
+  <span class="property">transition</span>: background-color 0.3s;
+    <span class="property">box-shadow</span>: 0 4px 6px rgba(0, 0, 0, 0.1); <span class="comment">// ظل خفيف</span>
+}   
+<span class="comment">// إنشاء أزرار مخصصة ترث من .button</span>
+.primary-btn {
+  @extend .button; <span class="comment">// توريث الخصائص من .button</span>
+  <span class="property">background-color</span>: #4f46e5; <span class="comment">// لون الخلفية الأساسي</span>
+  <span class="property">color</span>: white; <span class="comment">// لون النص</span>
+
+  &:hover {
+    <span class="property">background-color</span>: #4338ca; <span class="comment">// تغيير اللون عند المرور</span>
+  }
+}
+.secondary-btn {
+  @extend .button; <span class="comment">// توريث الخصائص من .button</span>
+  <span class="property">background-color</span>: #1e293b; <span class="comment">// لون الخلفية الثانوي</span>
+  <span class="property">color</span>: white; <span class="comment">// لون النص</span>
+
+  &:hover {
+    <span class="property">background-color</span>: #334155; <span class="comment">// تغيير اللون عند المرور</span>
+  }
+}</code></pre>
+                </div>
+                <div class="code-block" data-label="كود CSS الناتج">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code>.button {
+    <span class="property">padding</span>: 0.75rem 1.5rem;
+    <span class="property">border</span>: none;
+    <span class="property">border-radius</span>: 8px;
+    <span class="property">cursor</span>: pointer;
+    <span class="property">font-size</span>: 1rem;
+    <span class="property">font-weight</span>: 500;
+    <span class="property">transition</span>: background-color 0.3s;
+    <span class="property">box-shadow</span>: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+.primary-btn {
+    <span class="property">padding</span>: 0.75rem 1.5rem;
+    <span class="property">border</span>: none;
+    <span class="property">border-radius</span>: 8px;
+    <span class="property">cursor</span>: pointer;
+    <span class="property">font-size</span>: 1rem;
+    <span class="property">font-weight</span>: 500;
+    <span class="property">transition</span>: background-color 0.3s;
+    <span class="property">box-shadow</span>: 0 4px 6px rgba(0, 0, 0, 0.1);
+    <span class="property">background-color</span>: #4f46e5;
+    <span class="property">color</span>: white;
+}
+.primary-btn:hover {
+    <span class="property">background-color</span>: #4338ca;
+}
+.secondary-btn {
+    <span class="property">padding</span>: 0.75rem 1.5rem;
+    <span class="property">border</span>: none;
+    <span class="property">border-radius</span>: 8px;
+    <span class="property">cursor</span>: pointer;
+    <span class="property">font-size</span>: 1rem;
+    <span class="property">font-weight</span>: 500;
+    <span class="property">transition</span>: background-color 0.3s;
+    <span class="property">box-shadow</span>: 0 4px 6px rgba(0, 0, 0, 0.1);
+    <span class="property">background-color</span>: #1e293b;
+    <span class="property">color</span>: white;
+}
+.secondary-btn:hover {
+    <span class="property">background-color</span>: #334155;
+}</code></pre>
+                </div>
+                <div class="explanation">
+                    <h3>شرح خطوة بخطوة:</h3>
+                    <p>1. نُعرّف قاعدة أساسية (.button) تحتوي على الخصائص المشتركة.<br>2. نُنشئ قواعد جديدة (.primary-btn و .secondary-btn) تستخدم @extend لتوريث الخصائص.<br>3. نضيف خصائص مخصصة لكل زر، مما يقلل التكرار ويحسن التنظيم.</p>
+                </div>
+                <div class="demo">
+                    <div class="demo-title
+">نتيجة مرئية:</div>
+                    <button class="primary-btn" style="background-color: #4f46e5
+; color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 500; box-shadow: var(--shadow); margin-right: 1rem;">زر أساسي</button>
+                    <button class="secondary-btn" style="background-color: #1e293b;
+    color: white; padding: 0.75rem 1.5rem; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; font-weight: 500; box-shadow: var(--shadow);">زر ثانوي</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- شريحة 9: ميزة Partials and Imports -->
+        <section class="slide" data-slide="9">
+            <div class="slide-content">
+                <h2>ميزة الملفات الجزئية والاستيراد (Partials and Imports)</h2>
+                <p>تسمح بتقسيم شيفرة Sass إلى ملفات أصغر وأكثر تنظيماً، مما يسهل الصيانة والتعاون في المشاريع الكبيرة.</p>
+                <div class="code-block" data-label="كود Sass">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code><span class="comment">// ملف _variables.scss</span>
+<span class="variable">$primary-color: #4f46e5;</span>
+<span class="variable">$font-size: 16px;</span>
+<span class="comment">// ملف _mixins.scss</span>
+<span class="mixin">@mixin center-flex</span> {
+  <span class="property">display</span>: flex;
+  <span class="property">justify-content</span>: center;
+  <span class="property">align-items</span>: center;
+}
+<span class="comment">// ملف styles.scss</span>
+<span class="comment">// استيراد الملفات الجزئية</span>
+@import 'variables';
+@import 'mixins';   
+<span class="comment">// استخدام المتغيرات والخلطات في الشيفرة الرئيسية</span>
+body {
+  <span class="property">color</span>: $primary-color;
+  <span class="property">font-size</span>: $font-size;
+}   
+header {
+  @include center-flex;
+  <span class="property">height</span>: 60px;
+  <span class="property">background-color</span>: $primary-color;
+  <span class="property">color</span>: white;
+}</code></pre>
+                </div>
+                <div class="code-block
+" data-label="كود CSS الناتج">
+                    <button class="copy-btn" onclick="copyCode(this)">نسخ الكود</button>
+                    <pre><code>body {
+    <span class="property">color</span>: #4f46e5;
+    <span class="property">font-size</span>: 16px;
+}
+header {
+    <span class="property">display</span>: flex;
+    <span class="property">justify-content</span>: center;
+    <span class="property">align-items</span>: center;
+    <span class="property">height</span>: 60px;
+    <span class="property">background-color</span>: #4f46e5;
+    <span class="property">color</span>: white;
+}</code></pre>
+                </div>
+                <div class="explanation">
+                    <h3>شرح خطوة بخطوة:</h3>
+                    <p>1. نقسم شيفرة Sass إلى ملفات جزئية (_variables.scss و _mixins.scss) لتنظيم أفضل.<br>2. نستخدم @import في الملف الرئيسي (styles.scss) لجلب الملفات الجزئية.<br>3. نستخدم المتغيرات والخلطات في الشيفرة الرئيسية، مما يسهل الصيانة والتعاون.</p>
+                </div>
+                <div class="demo">
+                    <div class="demo-title
+">نتيجة مرئية:</div>
+                    <header style="height: 60px; background-color: #fff
+5; color: white; display: flex; justify-content: center; align-items: center; box-shadow: var(--shadow);">
+                        <h1>الهيدر</h1> 
+                    </header>
+                    <p style="color: #4f46e5; font-size: 16 px; margin-top: 2rem;">نص بلون ولحجم متغير</p>
+                </div>
+            </div>
+        </section>
+        <!-- شريحة 10: أدوات Sass -->
+        <section class="slide" data-slide="10">
+            <div class="slide-content">
+                <h2>أدوات Sass</h2>
+                <p>هناك عدة أدوات لتجميع وتحويل شيفرة Sass إلى CSS، منها:</p>
+                <ul>
+                    <li><strong>Dart Sass:</strong> الأداة الرسمية والأكثر استخداماً، تدعم أحدث ميزات Sass.</li>
+                    <li><strong>Node-sass:</strong> أداة تعتمد على مكتبة LibSass، لكنها لم تعد محدثة بشكل نشط.</li>
+                    <li><strong>Webpack:</strong> أداة تجميع شائعة تدعم Sass من خلال تحميلات مثل sass-loader.</li>
+                    <li><strong>Gulp:</strong> أداة بناء تعتمد على المهام، يمكن استخدامها مع gulp-sass لتجميع Sass.</li>
+                    <li><strong>Prepros:</strong> أداة بواجهة مستخدم رسومية لتجميع Sass بسهولة دون الحاجة إلى سطر الأوامر.</li>
+                </ul>
+                <p>اختيار الأداة يعتمد على متطلبات المشروع وبيئة العمل المفضلة لديك.</p>
+            </div>
+        </section>
+        <!-- شريحة 11: نصائح عملية -->
+        <section class="slide" data-slide="11">
+            <div class="slide-content">
+                <h2>نصائح عملية لاستخدام Sass</h2>
+                <ul>
+                    <li>ابدأ بتعلم الأساسيات: المتغيرات، التداخل، الخلطات، والتوريث.</li>
+                    <li>استخدم الملفات الجزئية لتنظيم شيفرتك بشكل أفضل.</li>
+                    <li>استفد من الخلطات لتقليل التكرار وتحسين الصيانة.</li>
+                    <li>قم بتسمية المتغيرات والخلطات بشكل واضح يعكس وظيفتها.</li>
+                    <li>اختبر شيفرتك بانتظام للتأكد من عدم وجود أخطاء في الترجمة إلى CSS.</li>
+                    <li>استخدم أدوات مثل Stylelint للتحقق من جودة الشيفرة.</li>
+                    <li>ابقَ على اطلاع بأحدث ميزات Sass وتحديثاته.</li>
+                </ul>
+            </div>
+        </section>
+        <!-- شريحة 12: موارد للتعلم -->
+        <section class="slide" data-slide="12">
+            <div class="slide-content">
+                <h2>موارد للتعلم</h2>
+                <ul>
+                    <li><a href="https://sass-lang.com/guide" target="_blank" style="color: var(--primary-color); text-decoration: none;">الدليل الرسمي لـ Sass</a></li>
+                    <li><a href="https://www.freecodecamp.org/news/tag/sass/" target="_blank" style="color: var(--primary-color); text-decoration: none;">مقالات FreeCodeCamp عن Sass</a></li>
+                    <li><a href="https://www.udemy.com/course/sass-for-beginners/" target="_blank" style="color: var(--primary-color); text-decoration: none;">دورة Sass للمبتدئين على Udemy</a></li>
+                    <li><a href="https://www.youtube.com/watch?v=nu5mdN2JIwM" target="_blank" style="color: var(--primary-color); text-decoration: none;">سلسلة دروس Sass على YouTube</a></li>
+                    <li><a href="https://css-tricks.com/sass/" target="_blank" style="color: var(--primary-color); text-decoration: none;">مقالات CSS-Tricks عن Sass</a></li>
+                </ul>
+            </div>
+        </section>
+        <!-- شريحة 13: ملخص -->
+        <section class="slide" data-slide="13">
+            <div class="slide-content">
+                <h2>ملخص</h2>
+                <p>Sass هو أداة قوية لتحسين كتابة وصيانة CSS من خلال ميزات مثل المتغيرات، التداخل، الخلطات، والتوريث. باستخدامه بشكل فعال، يمكنك تنظيم شيفرتك بشكل أفضل، تقليل التكرار، وزيادة الإنتاجية في تطوير الويب.</p>
+                <p>ابدأ بتجربة Sass في مشاريعك الصغيرة لتعتاد على ميزاته، ثم قم بتطبيقه في المشاريع الأكبر لتحقق أقصى استفادة.</p>
+            </div>
+        </section>
+       <script>
+    // JavaScript للتحكم في التنقل بين الشرائح
+    let currentSlide = 1;
+    const totalSlides = document.querySelectorAll('.slide').length;
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.querySelector('.nav-btn:last-of-type');
+    const slides = document.querySelectorAll('.slide');
+    const copyButtons = document.querySelectorAll('.copy-btn');
+    const fullscreenBtn = document.querySelector('.fullscreen-btn');
+    const presentation = document.querySelector('.presentation');
+    const header = document.querySelector('.header');
+    const footer = document.querySelector('.footer');
+    const slideContent = document.querySelectorAll('.slide-content');
+    butun.addEventListener('click', toggleFullscreen);
+    function updateSlide() {
+        slides.forEach(slide => slide.classList.remove('active'));
+        document.querySelector(`.slide[data-slide="${currentSlide}"]`).classList.add('active');
+        slideCounter.textContent = `الشريحة ${currentSlide} من ${totalSlides}`;
+        prevBtn.disabled = currentSlide === 1;
+        nextBtn.disabled = currentSlide === totalSlides;
+        // تحديث أزرار النسخ في الشريحة الحالية
+        copyButtons.forEach(btn => btn.style.display = 'none');
+        document.querySelectorAll(`.slide[data-slide="${currentSlide}"] .copy-btn`).forEach(btn => btn.style.display = 'block');
+    }   
+    function prevSlide() {
+        if (currentSlide > 1) {
+            currentSlide--;
+            updateSlide();
+        }
+    }
+    function nextSlide() {
+        if (currentSlide < totalSlides) {
+            currentSlide++;
+            updateSlide();
+        }
+    }
+    function copyCode(button) {
+        const codeBlock = button.nextElementSibling;
+        const code = codeBlock.innerText;
+        navigator.clipboard.writeText(code).then(() => {
+            button.textContent = 'تم النسخ!';
+            setTimeout(() => button.textContent = 'نسخ الكود', 2000);
+        }).catch(err => {
+            console.error('فشل النسخ: ', err);
+        });
+    }
+    function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+            presentation.requestFullscreen().catch(err => {
+                alert(`خطأ أثناء محاولة الدخول في وضع ملء الشاشة: ${err.message} (${err.name})`);
+            });
+            fullscreenBtn.textContent = 'خروج من ملء الشاشة';
+            header.style.display = 'none';
+            footer.style.display = 'none';
+            slideContent.forEach(content => content.style.padding = '4rem 2rem');
+        } else {
+            document.exitFullscreen();
+            fullscreenBtn.textContent = 'عرض كامل';
+            header.style.display = 'flex';
+            footer.style.display = 'flex';
+            slideContent.forEach(content => content.style.padding = '2rem 1rem');
+        }
+    }
+    // تهيئة العرض
+    updateSlide();
+</script>
+</body>
+</html>
